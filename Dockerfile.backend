@@ -1,0 +1,20 @@
+FROM node:20-alpine
+
+# Install local runtimes (Python 3 + g++) so code execution needs no external compiler
+RUN apk add --no-cache python3 g++
+
+WORKDIR /app
+
+# Copy server package files and install production dependencies
+COPY server/package.json server/package-lock.json ./
+
+RUN npm ci --omit=dev
+
+# Copy server source code
+COPY server/src/ ./src/
+
+# Back4App will use PORT env var; default to 3000
+ENV PORT=3000
+EXPOSE 3000
+
+CMD ["node", "src/server.js"]
